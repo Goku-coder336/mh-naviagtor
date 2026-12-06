@@ -441,6 +441,7 @@
     <a href="#support" data-route="support">Support</a>
     <a href="#jarvis" data-route="jarvis">Jarvis</a>
     <a href="#waiting-times" data-route="waiting-times">Waiting times</a>
+    <a href="#allocation" data-route="allocation">NHS AI</a>
     <a href="#the-cost" data-route="the-cost">The cost</a>
     <a href="#about" data-route="about">About</a>
   </div>
@@ -452,6 +453,7 @@
   <a href="#support" data-route="support">Support</a>
   <a href="#jarvis" data-route="jarvis">Jarvis</a>
   <a href="#waiting-times" data-route="waiting-times">Waiting times</a>
+    <a href="#allocation" data-route="allocation">NHS AI</a>
   <a href="#the-cost" data-route="the-cost">The cost</a>
   <a href="#about" data-route="about">About</a>
   <a class="btn primary button-md" href="#plan" data-route="plan">Get your waiting plan</a>
@@ -761,6 +763,41 @@
 </div>
 
 <!-- ============ NOT FOUND ============ -->
+<div class="page" data-page="allocation" hidden>
+  <div class="wrap">
+    <header class="page-head">
+      <p class="eyebrow caption-3">NHS AI: ALLOCATION PROTOTYPE</p>
+      <h1 class="heading-2 grad">Why are you waiting, and where is the list stalling?</h1>
+      <p class="soft body-3">A working prototype with 6 fake referrals and 2 appointment slots. Simple rules do the matching, a named member of staff approves every message, and every step is written to a log that shows if anyone edits it. The AI never sets urgency, never triages and never books. No real patient data is used and nothing is sent.</p>
+    </header>
+    <div class="card">
+      <h2 class="title-3">1. The rules</h2>
+      <p class="body-5 soft">Not triaged by a clinician yet: held. No phone number: held, admin asked to fix it. Everyone else: urgent first (urgency set by a clinician), then longest waiting, matched on service, language, video or in person, and location.</p>
+      <div class="row"><button class="btn primary button-sm" type="button" id="al-run">Run matching</button><button class="btn button-sm" type="button" id="al-cancel">Someone cancels late</button><button class="btn button-sm" type="button" id="al-reset">Start again</button></div>
+      <div class="tbl-wrap"><table class="body-6" id="al-tbl"></table></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2 class="title-3">2. Messages waiting for approval</h2>
+      <p class="body-5 soft">Each message is built only from facts the rules produced, and always ends with crisis contacts. A small open model running on the service's own computer may reword it later, but only staff can approve it.</p>
+      <div id="al-drafts" style="display:grid;gap:12px"></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2 class="title-3">3. Where the list is stalling (public, counts only)</h2>
+      <div id="al-lag" class="body-5"></div>
+      <h2 class="title-3">4. Audit log</h2>
+      <div class="row"><span id="al-verify" class="body-5"></span><button class="btn button-sm" type="button" id="al-tamper">Try editing a log entry</button></div>
+      <div class="tbl-wrap"><table class="body-6" id="al-log"></table></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2 class="title-3">5. What could this change? A model, not a measurement</h2>
+      <p class="body-5 soft">A simulation ran the same example service (100 referrals and 102 slots a week, 600 already waiting) with and without the engine, 30 times over 52 weeks. Middle scenario assumptions: 10% of appointments cancelled late, half of those refilled by the engine, 5% of referrals missing contact details, fixed in 1 week with the engine and 4 without.</p>
+      <div class="tbl-wrap"><table class="body-6"><tr><th>Scenario</th><th>Median wait without</th><th>With engine</th><th>Extra people seen (40 weeks)</th></tr><tr><td>Low</td><td>7 weeks</td><td>6 weeks</td><td>59</td></tr><tr><td>Middle</td><td>9 weeks</td><td>7 weeks</td><td>207</td></tr><tr><td>High</td><td>10 weeks</td><td>7 weeks</td><td>431</td></tr></table></div>
+      <p class="caption-5 muted">Example assumptions, not real service data. A service can replace them with its own figures. Code: waiting-time/sim.py.</p>
+    </div>
+    <p class="caption-5 muted" style="margin-top:16px">Prototype built by one person using AI coding tools. Not clinically reviewed and not an NHS service. If you need help right now: Samaritans 116 123, text SHOUT to 85258, NHS 111 (mental health option), or 999 in an emergency.</p>
+  </div>
+</div>
+
 <div class="page" data-page="not-found" hidden>
   <div class="wrap narrow">
     <header class="page-head">
@@ -1179,8 +1216,8 @@
   /* ---------- Routing ---------- */
   var pages = document.querySelectorAll('.page');
   var root = document.documentElement;
-  var routes = ['home', 'plan', 'support', 'jarvis', 'waiting-times', 'the-cost', 'about'];
-  var titles = { home: 'Mental Health Navigator', plan: 'Your waiting plan', support: 'Support', jarvis: 'Jarvis', 'waiting-times': 'Waiting times', 'the-cost': 'The cost', about: 'About', 'not-found': 'Page not found' };
+  var routes = ['home', 'plan', 'support', 'jarvis', 'waiting-times', 'the-cost', 'about', 'allocation'];
+  var titles = { home: 'Mental Health Navigator', plan: 'Your waiting plan', support: 'Support', jarvis: 'Jarvis', 'waiting-times': 'Waiting times', 'the-cost': 'The cost', about: 'About', allocation: 'NHS AI: allocation prototype', 'not-found': 'Page not found' };
   // Inside Streamlit the site runs in an about:srcdoc frame, where "#page" links
   // would reload the Streamlit app. There, pages switch in memory instead.
   var srcdoc = !/^https?:$/.test(location.protocol);
@@ -1214,6 +1251,7 @@
     window.scrollTo(0, 0);
     if (r === 'home') armHome();
     if (r === 'jarvis') renderJarvis();
+    if (r === 'allocation' && window.renderAllocation) window.renderAllocation();
     if (r === 'plan' && state.step === 0 && !Object.keys(state.answers).length) openSos('Before you start: if this is an emergency, use these now.', false);
   }
   window.addEventListener('hashchange', show);
@@ -1823,5 +1861,103 @@
 })();
 </script>
 
+<script>
+(function () {
+  var CRISIS = 'If you need help right now: Samaritans 116 123 (free, 24 hours), text SHOUT to 85258, NHS 111 (mental health option), or 999 in an emergency.';
+  var TODAY = new Date('2026-12-06');
+  var U = { urgent: 0, soon: 1, routine: 2 };
+  var REFS, SLOTS, drafts, log, cancelled;
+  function reset() {
+    REFS = [
+      { id: 'R1', urg: 'routine', ref: '2026-07-01', loc: 'Reading', phone: true, modes: ['in person', 'video'] },
+      { id: 'R2', urg: 'urgent', ref: '2026-11-20', loc: 'Reading', phone: true, modes: ['in person', 'video'] },
+      { id: 'R3', urg: 'routine', ref: '2026-06-01', loc: 'Reading', phone: false, modes: ['in person', 'video'] },
+      { id: 'R4', urg: null, ref: '2026-05-01', loc: 'Reading', phone: true, modes: ['in person', 'video'] },
+      { id: 'R5', urg: 'routine', ref: '2026-08-01', loc: 'Newbury', phone: true, modes: ['in person'] },
+      { id: 'R6', urg: 'routine', ref: '2026-09-15', loc: 'Reading', phone: true, modes: ['in person', 'video'] }
+    ];
+    SLOTS = [{ id: 'S1', when: 'Wednesday 9 December at 10:00', loc: 'Reading', mode: 'in person' },
+             { id: 'S2', when: 'Thursday 10 December at 14:00', loc: 'remote', mode: 'video' }];
+    drafts = []; log = []; cancelled = false;
+  }
+  function weeks(r) { return Math.floor((TODAY - new Date(r.ref)) / 6048e5); }
+  function h(str) { var x = 2166136261; for (var i = 0; i < str.length; i++) { x ^= str.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; } return ('0000000' + x.toString(16)).slice(-8); }
+  function write(actor, action, payload) {
+    var prev = log.length ? log[log.length - 1].hash : 'genesis';
+    var body = JSON.stringify(payload), t = new Date().toISOString();
+    log.push({ t: t, actor: actor, action: action, body: body, prev: prev, hash: h(prev + '|' + t + '|' + actor + '|' + action + '|' + body) });
+  }
+  function verify() {
+    var prev = 'genesis';
+    for (var i = 0; i < log.length; i++) { var e = log[i];
+      if (e.prev !== prev || e.hash !== h(e.prev + '|' + e.t + '|' + e.actor + '|' + e.action + '|' + e.body)) return i + 1;
+      prev = e.hash; }
+    return 0;
+  }
+  function fits(r, s) { return r.modes.indexOf(s.mode) > -1 && (s.loc === 'remote' || s.loc === r.loc); }
+  function message(d) {
+    return d.slot ? 'You have been waiting ' + d.w + ' weeks. We can offer you an appointment on ' + d.slot.when + ' (' + d.slot.mode + '). This came up because ' + d.reason + '. ' + CRISIS
+      : 'You have been waiting ' + d.w + ' weeks. We cannot offer a time yet because: ' + d.reason + '. While you wait, you can use the programmes and questionnaires on this site. ' + CRISIS;
+  }
+  function match(pool, people) {
+    var free = pool.slice();
+    people.slice().sort(function (a, b) { return ((U[a.urg] == null ? 9 : U[a.urg]) - (U[b.urg] == null ? 9 : U[b.urg])) || (new Date(a.ref) - new Date(b.ref)); })
+      .forEach(function (r) {
+        var d = { id: r.id, w: weeks(r), urg: r.urg || 'not triaged', slot: null, status: 'held' };
+        if (!r.urg) d.reason = 'not yet triaged by a clinician';
+        else if (!r.phone) d.reason = 'missing phone number, admin to call or write';
+        else { var i = free.findIndex(function (s) { return fits(r, s); });
+          if (i < 0) d.reason = 'no matching slot yet';
+          else { d.slot = free.splice(i, 1)[0]; d.status = 'proposed'; d.reason = d.slot.from ? 'a cancelled slot became free' : 'it was the next matching slot'; } }
+        d.msg = message(d);
+        write('engine', 'draft', { referral: d.id, slot: d.slot && d.slot.id, status: d.status, reason: d.reason });
+        var old = drafts.findIndex(function (x) { return x.id === d.id; });
+        if (old > -1) drafts[old] = d; else drafts.push(d);
+      });
+  }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function render() {
+    var t = document.getElementById('al-tbl');
+    t.innerHTML = '<tr><th>Referral (fake)</th><th>Weeks waiting</th><th>Urgency (set by clinician)</th><th>Result</th><th>Reason</th></tr>' +
+      (drafts.length ? drafts : REFS.map(function (r) { return { id: r.id, w: weeks(r), urg: r.urg || 'not triaged', status: 'waiting', reason: 'not matched yet' }; }))
+      .map(function (d) { return '<tr><td>' + d.id + '</td><td>' + d.w + '</td><td>' + d.urg + '</td><td>' + (d.slot ? d.status + ': ' + d.slot.id : d.status) + (d.by ? ' (approved by ' + d.by + ')' : '') + '</td><td>' + esc(d.reason) + '</td></tr>'; }).join('');
+    document.getElementById('al-drafts').innerHTML = drafts.length ? drafts.map(function (d, i) {
+      return '<div class="card" style="padding:16px"><p class="title-4">' + d.id + ': ' + d.status + '</p><p class="body-5">' + esc(d.msg) + '</p>' +
+        (d.by ? '<p class="caption-5 muted">Approved by ' + d.by + '. In a real service it would now go out through the service\'s own channel.</p>'
+              : '<div class="row"><button class="btn primary button-sm" type="button" data-approve="' + i + '">Approve as staff-07</button></div>') + '</div>';
+    }).join('') : '<p class="body-5 muted">Run matching to see the drafts.</p>';
+    var lag = {}; drafts.forEach(function (d) { lag[d.reason] = (lag[d.reason] || 0) + 1; });
+    document.getElementById('al-lag').innerHTML = drafts.length ? '<ul>' + Object.keys(lag).map(function (k) { return '<li>' + esc(k) + ': ' + lag[k] + '</li>'; }).join('') + '</ul><p class="caption-5 muted">No names or referral numbers leave the service. A real report would hide any count under 5.</p>' : '<p class="muted">Nothing yet.</p>';
+    var bad = verify();
+    document.getElementById('al-verify').textContent = log.length ? (bad ? 'Log check failed: entry ' + bad + ' was changed.' : 'Log check passed: ' + log.length + ' entries, none edited.') : 'Log is empty.';
+    document.getElementById('al-log').innerHTML = '<tr><th>#</th><th>Who</th><th>Action</th><th>Details</th><th>Hash</th><th>Previous</th></tr>' +
+      log.map(function (e, i) { return '<tr><td>' + (i + 1) + '</td><td>' + e.actor + '</td><td>' + e.action + '</td><td>' + esc(e.body) + '</td><td>' + e.hash + '</td><td>' + e.prev + '</td></tr>'; }).join('');
+  }
+  var wired = false;
+  window.renderAllocation = function () {
+    if (!REFS) reset();
+    if (!wired) { wired = true;
+      document.getElementById('al-run').addEventListener('click', function () { drafts = []; match(SLOTS, REFS); render(); });
+      document.getElementById('al-reset').addEventListener('click', function () { reset(); render(); });
+      document.getElementById('al-cancel').addEventListener('click', function () {
+        var d = drafts.find(function (x) { return x.slot && !x.slot.from; });
+        if (!d) { alert('Run matching first, then a booked person can cancel.'); return; }
+        var freed = { id: d.slot.id, when: d.slot.when, loc: d.slot.loc, mode: d.slot.mode, from: d.id };
+        write('engine', 'cancel', { slot: freed.id, from: d.id });
+        d.slot = null; d.status = 'cancelled'; d.reason = 'cancelled late, keeps their place on the list'; d.msg = message(d); d.by = null;
+        var waiting = REFS.filter(function (r) { var x = drafts.find(function (y) { return y.id === r.id; }); return r.id !== d.id && x && !x.slot && x.status !== 'cancelled'; });
+        match([freed], waiting); render();
+      });
+      document.getElementById('al-tamper').addEventListener('click', function () { if (log.length) { log[0].body = '{"edited":true}'; render(); } });
+      document.getElementById('al-drafts').addEventListener('click', function (e) {
+        var i = e.target.getAttribute('data-approve'); if (i == null) return;
+        drafts[i].by = 'staff-07'; write('staff-07', 'approve', { referral: drafts[i].id, slot: drafts[i].slot && drafts[i].slot.id }); render();
+      });
+    }
+    render();
+  };
+  if (location.hash === '#allocation') window.renderAllocation();
+})();
+</script>
 </body>
 </html>
