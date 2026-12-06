@@ -443,7 +443,7 @@
     <a href="#support" data-route="support">Support</a>
     <a href="#jarvis" data-route="jarvis">Jarvis</a>
     <a href="#waiting-times" data-route="waiting-times">Waiting times</a>
-    <a href="#allocation" data-route="allocation">NHS AI</a>
+    <a href="#allocation" data-route="allocation">Your wait</a>
     <a href="#the-cost" data-route="the-cost">The cost</a>
     <a href="#about" data-route="about">About</a>
   </div>
@@ -455,7 +455,7 @@
   <a href="#support" data-route="support">Support</a>
   <a href="#jarvis" data-route="jarvis">Jarvis</a>
   <a href="#waiting-times" data-route="waiting-times">Waiting times</a>
-    <a href="#allocation" data-route="allocation">NHS AI</a>
+    <a href="#allocation" data-route="allocation">Your wait</a>
   <a href="#the-cost" data-route="the-cost">The cost</a>
   <a href="#about" data-route="about">About</a>
   <a class="btn primary button-md" href="#plan" data-route="plan">Get your waiting plan</a>
@@ -768,11 +768,30 @@
 <div class="page" data-page="allocation" hidden>
   <div class="wrap">
     <header class="page-head">
-      <p class="eyebrow caption-3">NHS AI: ALLOCATION PROTOTYPE</p>
-      <h1 class="heading-2 grad">Why are you waiting, and where is the list stalling?</h1>
-      <p class="soft body-3">A working prototype with 6 fake referrals and 2 appointment slots. Simple rules do the matching, a named member of staff approves every message, and every step is written to a log that shows if anyone edits it. The AI never sets urgency, never triages and never books. No real patient data is used and nothing is sent.</p>
+      <p class="eyebrow caption-3">YOUR WAIT: WORKING DEMO</p>
+      <h1 class="heading-2 grad">We keep you informed, offer you earlier slots, and help you use the wait</h1>
+      <p class="soft body-3">Follow Sam, a made-up person waiting for NHS Talking Therapies. Everything here is example data. Behind the scenes is a prototype with 6 fake referrals and 2 appointment slots. Simple rules do the matching, a named member of staff approves every message, and every step is written to a log that shows if anyone edits it. The AI never sets urgency, never triages and never books. No real patient data is used and nothing is sent.</p>
     </header>
-    <div class="card">
+    <div class="card" id="yw">
+      <div class="row" style="justify-content:space-between"><h2 class="title-3">1. Sam's wait</h2><span class="caption-5 muted">Example person, not real data</span></div>
+      <div id="yw-status" class="body-4"></div>
+      <label class="title-4" for="yw-ch">How should we contact Sam?</label>
+      <div class="row" id="yw-ch" role="radiogroup">
+        <label><input type="radio" name="ywch" value="text" checked> Text message</label>
+        <label><input type="radio" name="ywch" value="email"> Email</label>
+        <label><input type="radio" name="ywch" value="voice"> Voice call (AI voice agent)</label>
+      </div>
+      <div class="row"><button class="btn primary button-sm" type="button" id="yw-cancel">Someone cancels: a slot frees up</button><button class="btn button-sm" type="button" id="yw-reset">Start again</button></div>
+      <div id="yw-msg"></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2 class="title-3">2. Sam's week while waiting</h2>
+      <p class="body-5 soft">Public content only, the same for everyone. Nothing personal is shared, so it can also play on a smart speaker at home.</p>
+      <div id="yw-plan" style="display:grid;gap:12px"></div>
+      <p class="caption-5 muted">Example list. In the full version each item links to the organisation's own programme. On Alexa or Google, Sam would say "Help me relax" or "Play a podcast", never their condition.</p>
+    </div>
+    <details class="card" style="margin-top:16px"><summary class="title-3" style="cursor:pointer">Behind the scenes: how the service decides (for staff)</summary>
+    <div class="card" style="margin-top:12px">
       <h2 class="title-3">1. The rules</h2>
       <p class="body-5 soft">Not triaged by a clinician yet: held. No phone number: held, admin asked to fix it. Everyone else: urgent first (urgency set by a clinician), then longest waiting, matched on service, language, video or in person, and location.</p>
       <div class="row"><button class="btn primary button-sm" type="button" id="al-run">Run matching</button><button class="btn button-sm" type="button" id="al-cancel">Someone cancels late</button><button class="btn button-sm" type="button" id="al-reset">Start again</button></div>
@@ -796,6 +815,7 @@
       <div class="tbl-wrap"><table class="body-6"><tr><th>Scenario</th><th>Median wait without</th><th>With engine</th><th>Extra people seen (40 weeks)</th></tr><tr><td>Low</td><td>7 weeks</td><td>6 weeks</td><td>59</td></tr><tr><td>Middle</td><td>9 weeks</td><td>7 weeks</td><td>207</td></tr><tr><td>High</td><td>10 weeks</td><td>7 weeks</td><td>431</td></tr></table></div>
       <p class="caption-5 muted">Example assumptions, not real service data. A service can replace them with its own figures. Code: waiting-time/sim.py.</p>
     </div>
+    </details>
     <p class="caption-5 muted" style="margin-top:16px">Prototype built by one person using AI coding tools. Not clinically reviewed and not an NHS service. If you need help right now: Samaritans 116 123, text SHOUT to 85258, NHS 111 (mental health option), or 999 in an emergency.</p>
   </div>
 </div>
@@ -1219,7 +1239,7 @@
   var pages = document.querySelectorAll('.page');
   var root = document.documentElement;
   var routes = ['home', 'plan', 'support', 'jarvis', 'waiting-times', 'the-cost', 'about', 'allocation'];
-  var titles = { home: 'Mental Health Navigator', plan: 'Your waiting plan', support: 'Support', jarvis: 'Jarvis', 'waiting-times': 'Waiting times', 'the-cost': 'The cost', about: 'About', allocation: 'NHS AI: allocation prototype', 'not-found': 'Page not found' };
+  var titles = { home: 'Mental Health Navigator', plan: 'Your waiting plan', support: 'Support', jarvis: 'Jarvis', 'waiting-times': 'Waiting times', 'the-cost': 'The cost', about: 'About', allocation: 'Your wait', 'not-found': 'Page not found' };
   // Inside Streamlit the site runs in an about:srcdoc frame, where "#page" links
   // would reload the Streamlit app. There, pages switch in memory instead.
   var srcdoc = !/^https?:$/.test(location.protocol);
@@ -1957,6 +1977,75 @@
       });
     }
     render();
+  };
+  if (location.hash === '#allocation') window.renderAllocation();
+})();
+</script>
+<script>
+(function () {
+  var CRISIS = 'If you need help right now: Samaritans 116 123, text SHOUT to 85258, or NHS 111 mental health option. In an emergency call 999.';
+  var PLAN = [
+    { day: 'Monday', what: '10-minute breathing exercise', from: 'Example: Mind', say: 'Help me relax' },
+    { day: 'Wednesday', what: 'Podcast on understanding worry', from: 'Example: NHS Talking Therapies', say: 'Play a podcast' },
+    { day: 'Friday', what: 'Gentle movement session', from: 'Example: Sport in Mind', say: 'Play a relaxing activity' },
+    { day: 'Any time', what: 'Fill in PHQ-9 and GAD-7 to bring to your appointment', from: 'Jarvis, on this site', say: null }
+  ];
+  var st;
+  function reset() { st = { place: 38, perWeek: 5, weeks: 22, appt: 'Tuesday 2 February 2027 at 11:00', offer: null, done: false, others: ['Alex', 'Priya'] }; }
+  function say(text) { try { if (window.speechSynthesis) { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; speechSynthesis.speak(u); return true; } } catch (e) {} return false; }
+  function status() {
+    var est = Math.ceil(st.place / st.perWeek);
+    document.getElementById('yw-status').innerHTML = st.done
+      ? '<p><b>Booked:</b> ' + st.appt + '. Sam was offered an earlier slot after a cancellation and accepted it.</p>'
+      : '<p>Sam has waited <b>' + st.weeks + ' weeks</b>. Sam is <b>number ' + st.place + '</b> on the list for this service. About ' + st.perWeek + ' people get a first appointment each week, so the estimate is about <b>' + est + ' more weeks</b>. Current appointment: ' + st.appt + '.</p>' +
+        '<p class="soft">Why the wait: more referrals than appointments this autumn, and urgent referrals go first. Sam can say yes to short-notice slots, so if one frees up Sam may be offered it.</p>';
+  }
+  function channel() { return document.querySelector('input[name="ywch"]:checked').value; }
+  function offerText() { return 'Hello Sam, this is your NHS Talking Therapies service. An appointment has become free on Thursday 10 December at 14:00 by video. Would you like it? Reply YES to accept or NO to keep your current appointment. ' + CRISIS; }
+  function showOffer() {
+    var ch = channel(), t = offerText(), box = document.getElementById('yw-msg');
+    var head = { text: 'Text message to Sam', email: 'Email to Sam', voice: 'Voice call to Sam (AI voice agent reading an approved message)' }[ch];
+    box.innerHTML = '<div class="card" style="padding:16px;margin-top:12px"><p class="caption-5 muted">Checked and approved by staff-07, then sent</p><p class="title-4">' + head + '</p><p class="body-5">' + t + '</p>' +
+      (ch === 'voice' ? '<p class="caption-5 muted" id="yw-voice">Playing the call in your browser...</p>' : '') +
+      '<div class="row"><button class="btn primary button-sm" type="button" id="yw-yes">Sam says yes</button><button class="btn button-sm" type="button" id="yw-no">Sam says no</button></div></div>';
+    if (ch === 'voice' && !say(t)) document.getElementById('yw-voice').textContent = 'Voice is not available in this browser; the script above is what the voice agent says.';
+    document.getElementById('yw-yes').onclick = function () {
+      st.done = true; st.appt = 'Thursday 10 December 2026 at 14:00 (video)';
+      box.innerHTML = '<p class="body-5" style="margin-top:12px">Sam\'s appointment moved from 2 February to 10 December, about 8 weeks sooner. Sam\'s old February slot goes to the next person on the list.</p>';
+      if (ch === 'voice') say('Thank you, Sam. Your appointment is booked for Thursday the 10th of December at 2pm by video. We will send a reminder.');
+      status();
+    };
+    document.getElementById('yw-no').onclick = function () {
+      box.innerHTML = '<p class="body-5" style="margin-top:12px">No problem. Sam keeps the February appointment and their place. The slot is offered straight away to ' + st.others[0] + ', the next person it suits.</p>';
+      if (ch === 'voice') say('No problem, Sam. You keep your current appointment.');
+    };
+  }
+  function plan() {
+    document.getElementById('yw-plan').innerHTML = PLAN.map(function (p, i) {
+      return '<div class="row" style="justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:12px"><div><p class="title-4">' + p.day + ': ' + p.what + '</p><p class="caption-5 muted">' + p.from + '</p></div>' +
+        (p.say ? '<button class="btn button-sm" type="button" data-speak="' + i + '">Play on speaker</button>' : '<a class="btn button-sm" href="#jarvis">Open</a>') + '</div>';
+    }).join('');
+  }
+  var wired = false;
+  var prev = window.renderAllocation;
+  window.renderAllocation = function () {
+    if (prev) prev();
+    if (!st) reset();
+    if (!wired) { wired = true;
+      document.getElementById('yw-cancel').addEventListener('click', function () {
+        if (st.done) return;
+        document.getElementById('yw-msg').innerHTML = '<p class="body-5" style="margin-top:12px">A video slot on 10 December was cancelled. The rules check who it suits: urgent referrals first, then longest waiting, matching service, language and video. Sam fits and has agreed to short-notice slots. A message is drafted and a member of staff approves it...</p>';
+        setTimeout(showOffer, 900);
+      });
+      document.getElementById('yw-reset').addEventListener('click', function () { reset(); document.getElementById('yw-msg').innerHTML = ''; status(); });
+      document.getElementById('yw-plan').addEventListener('click', function (e) {
+        var i = e.target.getAttribute('data-speak'); if (i == null) return;
+        var p = PLAN[i];
+        var ok = say('You said: ' + p.say + '. Here is ' + p.what + ', from ' + p.from.replace('Example: ', '') + '. Say stop at any time. If you need help right now, Samaritans is 116 123.');
+        e.target.textContent = ok ? 'Playing' : 'Voice not available here';
+      });
+    }
+    status(); plan();
   };
   if (location.hash === '#allocation') window.renderAllocation();
 })();
