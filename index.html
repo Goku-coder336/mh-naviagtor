@@ -329,7 +329,9 @@
   .copied { color: var(--calm); }
 
   /* Need help now: corner widget, like a chat box */
-  .sos { position: fixed; z-index: 65; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; align-items: flex-end; gap: 12px; pointer-events: none; }
+  .sos { position: fixed; z-index: 65; left: max(16px, env(safe-area-inset-left, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; align-items: flex-start; gap: 12px; pointer-events: none; }
+  /* Room for the sticky menu when jumping to a heading */
+  h1, h2, h3, [id] { scroll-margin-top: 96px; }
   .sos > * { pointer-events: auto; }
   .sos-btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 9999px; border: 0; background: var(--crisis); color: var(--calm-ink); cursor: pointer; box-shadow: 0 12px 32px -12px rgba(29, 33, 30, 0.55); transition: transform 300ms var(--curve), opacity 300ms var(--curve); }
   .sos-btn:hover { transform: translateY(-2px); opacity: 0.94; }
