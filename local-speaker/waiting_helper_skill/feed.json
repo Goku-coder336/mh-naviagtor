@@ -1,0 +1,36 @@
+{
+  "about": "Public while-you-wait content for the Navigator local speaker. Same for everyone. No personal data. Items marked example must be replaced with each organisation's own content and link before real use.",
+  "updated": "2026-12-06",
+  "items": [
+    {
+      "id": "breathing",
+      "title": "Breathing exercise for stress",
+      "source": "NHS",
+      "tags": ["relax", "calm", "breathe"],
+      "minutes": 5,
+      "url": "https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/",
+      "audio": null,
+      "script": "Sit or lie somewhere comfortable. Breathe in gently through your nose for a count of five. Breathe out through your mouth for a count of five. Keep going like this for a few minutes. If your mind wanders, that is fine. Bring it back to counting."
+    },
+    {
+      "id": "worry-podcast",
+      "title": "Podcast on understanding worry",
+      "source": "Example: NHS Talking Therapies",
+      "tags": ["podcast", "worry", "learn"],
+      "minutes": 20,
+      "url": null,
+      "audio": null,
+      "script": "This is a placeholder for a podcast episode from the organisation. Replace it with the real audio link."
+    },
+    {
+      "id": "movement",
+      "title": "Gentle movement session",
+      "source": "Example: Sport in Mind",
+      "tags": ["activity", "move", "relax"],
+      "minutes": 10,
+      "url": null,
+      "audio": null,
+      "script": "Stand or sit tall. Roll your shoulders back five times, then forwards five times. Gently turn your head to the left, then to the right. Stretch your arms up, then let them fall slowly. Go at your own pace."
+    }
+  ]
+}
