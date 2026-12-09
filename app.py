@@ -1,11 +1,13 @@
 """
 Mental Health Navigator: Streamlit wrapper.
 
-The whole site (design, pages and the Jarvis guide) lives in index.html. This file only shows that page inside
-Streamlit, so the Streamlit link keeps working. To change the site, edit index.html.
+Two pages:
+- Navigator: the whole site (design, pages and the Jarvis guide) lives in index.html and is shown
+  inside Streamlit. To change the site, edit index.html.
+- Ask the Navigator: a prototype chat assistant that answers only from the fixed list of
+  checked public pages in sources/sources.csv (see the assistant/ folder).
 
 Run with:  streamlit run app.py
-(The site also works on its own: open index.html in a browser, or host it on GitHub Pages.)
 """
 
 import os
@@ -13,22 +15,32 @@ import os
 import streamlit as st
 import streamlit.components.v1 as components
 
+from assistant.answer import BANNER
+
 st.set_page_config(page_title="Mental Health Navigator", page_icon="🧭", layout="wide", initial_sidebar_state="collapsed")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-with open(os.path.join(HERE, "index.html"), encoding="utf-8") as handle:
-    SITE = handle.read()
 
-# Hide Streamlit's own header, menu, footer and padding, and let the site fill the whole window.
-st.markdown(
-    """
-    <style>
-      header, footer, #MainMenu, [data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecoration"] { display: none !important; }
-      .block-container, [data-testid="stMainBlockContainer"] { padding: 0 !important; max-width: 100% !important; }
-      iframe { height: 100vh !important; width: 100% !important; border: 0 !important; display: block; }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
 
-components.html(SITE, height=900, scrolling=True)
+def site_page():
+    with open(os.path.join(HERE, "index.html"), encoding="utf-8") as handle:
+        site = handle.read()
+    # Hide Streamlit's own footer and padding, and let the site fill the window under the menu.
+    st.markdown(
+        """
+        <style>
+          footer, #MainMenu, [data-testid="stDecoration"] { display: none !important; }
+          .block-container, [data-testid="stMainBlockContainer"] { padding: 0.5rem 0 0 0 !important; max-width: 100% !important; }
+          iframe { height: 100vh !important; width: 100% !important; border: 0 !important; display: block; }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+    st.caption(BANNER)
+    components.html(site, height=900, scrolling=True)
+
+
+st.navigation(
+    [st.Page(site_page, title="Navigator", default=True), st.Page("ask_the_navigator.py", title="Ask the Navigator", url_path="ask")],
+    position="top",
+).run()
